@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ENOLA Photobooth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="grain"></div>
+  <div id="flashOverlay"></div>
+
+  <div id="sessionTimer">
+    <span class="timer-icon">⏱</span>
+    <span id="timerText">05:00</span>
+  </div>
+
+  <header class="hero">
+    <div class="hero-deco left">✦</div>
+    <div class="hero-deco right">✦</div>
+    <h1 class="logo">ENOLA</h1>
+    <p class="tagline">Capture the Moment, Sip the Memory.</p>
+    <div class="divider"><span></span><span class="dot">◆</span><span></span></div>
+  </header>
+
+  <div class="container">
+
+    <!-- SLIDE 1: PILIH PAKET -->
+    <div id="slidePackage" class="slide active">
+      <h2 class="slide-title">PILIH PAKET</h2>
+      <div class="package-list">
+        <div class="package-card" onclick="selectPackage(1, 15000)">
+          <h3>PAKET 1</h3>
+          <p>3 Foto Strip</p>
+          <span>Rp 1</span>
+        </div>
+        <div class="package-card" onclick="selectPackage(2, 25000)">
+          <h3>PAKET 2</h3>
+          <p>3 Foto + Cetak</p>
+          <span>Rp 25.000</span>
+        </div>
+        <div class="package-card" onclick="selectPackage(3, 35000)">
+          <h3>PAKET 3</h3>
+          <p>Premium + WA + Print</p>
+          <span>Rp 35.000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: PEMBAYARAN -->
+    <div id="slidePayment" class="slide hidden">
+      <h2 class="slide-title">KONFIRMASI PEMBAYARAN</h2>
+      <div class="payment-card">
+        <div class="payment-icon">💳</div>
+        <p class="payment-title" id="packageInfo">—</p>
+        <p class="payment-price" id="packagePrice">Rp 0</p>
+        <div class="qris-box">
+          <p class="qris-note">Scan QRIS untuk membayar</p>
+            <div id="qrisFallback" class="qris-placeholder">
+              <span>📷</span>
+              <p>Letakkan gambar QRIS<br>dengan nama <strong>qris.png</strong></p>
+            </div>
+          </div>
+        </div>
+        <div class="payment-status-wrap">
+          <div class="payment-spinner"></div>
+          <p id="paymentStatus" class="payment-status-text">Menunggu pembayaran...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: COUNTDOWN -->
+    <div id="slideCountdown" class="slide hidden">
+      <h2 class="slide-title">BERSIAP...</h2>
+      <div class="countdown-big" id="countdownText">3</div>
+    </div>
+
+    <!-- SLIDE 4: KAMERA -->
+    <div id="slideCamera" class="slide hidden">
+      <h2 class="slide-title">AMBIL FOTO</h2>
+      <div class="camera-wrap">
+        <div class="camera-corner tl"></div>
+        <div class="camera-corner tr"></div>
+        <div class="camera-corner bl"></div>
+        <div class="camera-corner br"></div>
+        <video id="camera" autoplay playsinline></video>
+        <div id="countdown" class="countdown"></div>
+        <div id="photoCounter" class="photo-counter hidden">
+          <span id="photoNum">1</span> / 3
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: PREVIEW -->
+    <div id="slidePreview" class="slide hidden">
+      <h2 class="slide-title">PREVIEW FOTO</h2>
+      <div class="preview-box">
+        <div class="preview-img-wrap">
+          <canvas id="resultCanvas"></canvas>
+          <div class="preview-timer-ring">
+            <span id="previewTimer">15</span>
+          </div>
+        </div>
+        <div class="preview-actions">
+          <button class="btn-main" onclick="acceptPhoto()">✓ PAKAI FOTO</button>
+          <button class="btn-outline" onclick="retakePhoto()">↺ ULANG FOTO</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: FILTER -->
+    <div id="slideFilter" class="slide hidden">
+      <h2 class="slide-title">PILIH FILTER</h2>
+      <div class="filter-wrap">
+        <div class="filter-options">
+          <button class="filter-btn active" onclick="applyFilter('none', this)">Normal</button>
+          <button class="filter-btn" onclick="applyFilter('grayscale(1)', this)">B&amp;W</button>
+          <button class="filter-btn" onclick="applyFilter('sepia(1)', this)">Sepia</button>
+          <button class="filter-btn" onclick="applyFilter('contrast(1.3)', this)">Contrast</button>
+          <button class="filter-btn" onclick="applyFilter('brightness(1.2)', this)">Bright</button>
+        </div>
+      </div>
+      <div class="result-box" style="margin-top:24px">
+        <p class="result-label">HASIL STRIP</p>
+        <canvas id="stripCanvas"></canvas>
+      </div>
+      <div style="margin-top:20px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-main" onclick="finishProcess()">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: SELESAI -->
+    <div id="slideFinal" class="slide hidden">
+      <h2 class="slide-title">SELESAI 🎉</h2>
+      <div class="result-box">
+        <p class="result-label">FOTO SIAP</p>
+        <div class="send-section">
+          <p class="send-label">Kirim ke WhatsApp</p>
+          <div class="send-input-wrap">
+            <span class="input-prefix">+62</span>
+            <input id="waNumber" type="tel" placeholder="81234567890">
+          </div>
+          <button class="btn-main" onclick="sendToWhatsApp()">📲 Kirim ke WA</button>
+        </div>
+        <div class="result-actions" style="margin-top:16px">
+          <button class="btn-outline" onclick="downloadStrip()">⬇ Download</button>
+          <button class="btn-outline" onclick="printPhoto()">🖨 Cetak</button>
+        </div>
+      </div>
+
+      <div class="reset-section">
+        <p class="reset-info">Halaman otomatis reset dalam <span id="resetCountdown">60</span> detik</p>
+        <button id="resetBtn" class="btn-reset" onclick="resetSession()">↩ MULAI SESI BARU</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <p>ENOLA © 2025 &nbsp;·&nbsp; Capture the Moment</p>
+  </footer>
+
+  <script src="script.js"></script>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", function() {
+      var el = document.getElementById("qrisImg");
+      if (el && typeof QRIS_BASE64 !== "undefined") el.src = QRIS_BASE64;
+    });
+  </script>
+</body>
+</html>
